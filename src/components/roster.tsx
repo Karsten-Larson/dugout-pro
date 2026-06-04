@@ -17,7 +17,7 @@ function PlayerCard({
 }) {
   return (
     <article className="bg-surface-container-lowest hover:bg-surface-container-low p-4 border border-border-subtle rounded-sm transition-colors">
-      <div className="flex md:flex-row flex-col md:justify-between md:items-start gap-4">
+      <div className="flex flex-row justify-between items-start gap-4">
         <button
           type="button"
           onClick={onInspect}
@@ -46,7 +46,7 @@ function PlayerCard({
           </div>
         </button>
 
-        <div className="flex md:flex-col items-center md:items-end gap-3">
+        <div className="flex flex-col items-center md:items-end gap-3">
           <span className="font-mono text-[12px] text-on-surface-variant uppercase tracking-[0.18em]">
             {player.active ? "Present" : "Absent"}
           </span>
@@ -87,8 +87,9 @@ export function Roster() {
           >
             Active Roster
           </h2>
-          <p className="mt-1 text-[15px] text-on-surface-variant leading-6">
-            Tap a player to edit skills, or toggle them on and off for the game.
+          <p className="hidden lg:block mt-1 text-[15px] text-on-surface-variant leading-6">
+            Click a player to edit skills, or toggle them on and off for the
+            game.
           </p>
         </div>
         <button

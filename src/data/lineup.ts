@@ -39,7 +39,6 @@ export type DefensiveRow = {
 export type NavItem = {
   label: string;
   icon: string;
-  active: boolean;
   href: string;
 };
 
@@ -167,8 +166,8 @@ export const defensiveRows: DefensiveRow[] = [
 ];
 
 export const navItems: NavItem[] = [
-  { label: "Roster", icon: "groups", active: true, href: "/roster" },
-  { label: "Lineup", icon: "grid_view", active: false, href: "/lineup" },
-  { label: "Defense", icon: "shield", active: false, href: "/defense" },
-  { label: "Export", icon: "ios_share", active: false, href: "/export" },
+  { label: "Roster", icon: "groups", href: "/roster" },
+  { label: "Lineup", icon: "grid_view", href: "/lineup" },
+  { label: "Defense", icon: "shield", href: "/defense" },
+  { label: "Export", icon: "ios_share", href: "/export" },
 ];

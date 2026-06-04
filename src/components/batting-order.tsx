@@ -55,12 +55,12 @@ export function LineupRow({
       }`}
     >
       <div
-        className="cursor-grab active:cursor-grabbing text-outline hover:text-text-main p-1 -m-1 touch-none flex items-center justify-center"
+        className="flex justify-center items-center -m-1 p-1 text-outline hover:text-text-main touch-none cursor-grab active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >
         <span
-          className="text-[20px] material-symbols-outlined block"
+          className="block text-[20px] material-symbols-outlined"
           aria-hidden="true"
         >
           drag_indicator
@@ -68,7 +68,7 @@ export function LineupRow({
       </div>
       <button
         type="button"
-        className="min-w-0 text-left flex items-center gap-2"
+        className="flex items-center gap-2 min-w-0 text-left"
         onClick={onInspect}
       >
         <span
@@ -124,7 +124,7 @@ export function BattingOrder() {
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   function handleDragEnd(event: DragEndEvent) {
@@ -138,7 +138,7 @@ export function BattingOrder() {
         (slot, index) => ({
           ...slot,
           slot: index + 1,
-        })
+        }),
       );
 
       updateBattingOrder(newOrder);
@@ -155,7 +155,7 @@ export function BattingOrder() {
           >
             Batting Order
           </h2>
-          <p className="mt-1 text-[15px] text-on-surface-variant leading-6">
+          <p className="hidden md:block mt-1 text-[15px] text-on-surface-variant leading-6">
             Drag handles can now be used for reordering, and each slot can open
             the player editor.
           </p>
@@ -163,7 +163,7 @@ export function BattingOrder() {
         <div className="relative" ref={menuRef}>
           <button
             type="button"
-            className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-low transition-colors text-on-surface-variant"
+            className="flex justify-center items-center hover:bg-surface-container-low rounded-full w-10 h-10 text-on-surface-variant transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label="Menu"
             aria-expanded={isMenuOpen}
@@ -172,10 +172,10 @@ export function BattingOrder() {
             <span className="material-symbols-outlined">more_vert</span>
           </button>
           {isMenuOpen && (
-            <div className="absolute right-0 top-full mt-1 w-48 bg-surface-container-lowest border border-border-subtle rounded-md shadow-lg z-10 py-1">
+            <div className="top-full right-0 z-10 absolute bg-surface-container-lowest shadow-lg mt-1 py-1 border border-border-subtle rounded-md w-48">
               <button
                 type="button"
-                className="w-full text-left px-4 py-2 text-[15px] text-text-main hover:bg-surface-container-low transition-colors"
+                className="hover:bg-surface-container-low px-4 py-2 w-full text-[15px] text-text-main text-left transition-colors"
                 onClick={() => {
                   generateBattingOrder();
                   setIsMenuOpen(false);

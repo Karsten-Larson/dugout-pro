@@ -81,7 +81,7 @@ export function AssignmentCell({
 }) {
   return (
     <div
-      className={`inline-flex h-10 min-w-20 items-center justify-center rounded-[4px] border px-3 font-mono text-[13px] font-semibold uppercase tracking-[0.14em] ${
+      className={`inline-flex h-10 min-w-20 items-center justify-center rounded-sm border px-3 font-mono text-sm font-semibold uppercase tracking-[0.14em] ${
         bench
           ? "border-border-subtle bg-surface-container-low text-on-surface-variant"
           : value === "Open"

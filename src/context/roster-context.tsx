@@ -1,6 +1,12 @@
 "use client";
 
-import { BattingSlot, Player, players } from "@/data/lineup";
+import {
+  BattingSlot,
+  DefensiveRow,
+  Player,
+  defensiveRows as initialDefensiveRows,
+  players,
+} from "@/data/lineup";
 import {
   createContext,
   useEffect,
@@ -23,6 +29,8 @@ export type RosterContextType = {
   battingOrder: BattingSlot[];
   generateBattingOrder: () => void;
   updateBattingOrder: (newOrder: BattingSlot[]) => void;
+  defensiveRows: DefensiveRow[];
+  updateDefensiveRows: (newRows: DefensiveRow[]) => void;
 };
 
 const rosterContext = {} as RosterContextType;
@@ -42,13 +50,23 @@ export function RosterProvider({ children }: { children: ReactNode }) {
       })),
   );
 
-  // Sync batting order with active players in the roster
-  useEffect(() => {
-    setBattingOrder((currentOrder) => {
-      const activePlayers = roster.filter((player) => player.active);
-      const activePlayerIds = new Set(activePlayers.map((p) => p.id));
+  // Initialize with exactly 6 innings to accommodate the UI requirements
+  const [defensiveRows, setDefensiveRows] = useState<DefensiveRow[]>(
+    initialDefensiveRows.map((row) => {
+      const innings = [...row.innings];
+      while (innings.length < 6) innings.push("Open");
+      return { ...row, innings };
+    }),
+  );
 
-      // Remove players from the order who are no longer active
+  // Sync batting order and defensive rows with active players in the roster
+  useEffect(() => {
+    const activePlayers = roster.filter((player) => player.active);
+    const activePlayerIds = new Set(activePlayers.map((p) => p.id));
+    const activePlayerInitials = new Set(activePlayers.map((p) => p.initials));
+
+    // 1. Sync batting order
+    setBattingOrder((currentOrder) => {
       let newOrder = currentOrder
         .filter((slot) => activePlayerIds.has(slot.playerId))
         .map((slot, index) => {
@@ -56,7 +74,6 @@ export function RosterProvider({ children }: { children: ReactNode }) {
           return slot;
         });
 
-      // Add new active players to the end of the order
       activePlayers.forEach((player) => {
         if (!newOrder.some((slot) => slot.playerId === player.id)) {
           newOrder.push({
@@ -66,6 +83,79 @@ export function RosterProvider({ children }: { children: ReactNode }) {
         }
       });
       return newOrder;
+    });
+
+    // 2. Sync defensive rows
+    setDefensiveRows((currentRows) => {
+      // Create a deep copy to mutate safely
+      const newRows: DefensiveRow[] = currentRows.map((row) => ({
+        ...row,
+        innings: [...row.innings],
+      }));
+
+      // Remove inactive players from defensive rows (replace with "Open")
+      newRows.forEach((row) => {
+        row.innings = row.innings.map((playerIdOrInitials) => {
+          if (playerIdOrInitials === "Open") return "Open";
+          const player = roster.find(
+            (p) =>
+              p.id === playerIdOrInitials || p.initials === playerIdOrInitials,
+          );
+          if (player && activePlayerIds.has(player.id)) {
+            return playerIdOrInitials;
+          }
+          return "Open";
+        });
+      });
+
+      // Add newly active players to the grid based on preferences and playtime rules
+      // (Future extension: apply more complex league rules for play time here)
+      const inningsCount = newRows[0]?.innings.length || 6;
+
+      activePlayers.forEach((player) => {
+        for (let i = 0; i < inningsCount; i++) {
+          const isPlayingThisInning = newRows.some(
+            (row) =>
+              row.innings[i] === player.id ||
+              row.innings[i] === player.initials,
+          );
+
+          if (!isPlayingThisInning) {
+            let assigned = false;
+
+            // Try preferred positions first
+            for (const pos of player.positions) {
+              const row = newRows.find((r) => r.position === pos);
+              if (row && row.innings[i] === "Open") {
+                row.innings[i] = player.initials;
+                assigned = true;
+                break;
+              }
+            }
+
+            // Fallback 1: Any non-bench "Open" spot
+            if (!assigned) {
+              const openRow = newRows.find(
+                (r) => r.innings[i] === "Open" && !r.bench,
+              );
+              if (openRow) {
+                openRow.innings[i] = player.initials;
+                assigned = true;
+              }
+            }
+
+            // Fallback 2: Bench
+            if (!assigned) {
+              const benchRow = newRows.find((r) => r.bench);
+              if (benchRow && benchRow.innings[i] === "Open") {
+                benchRow.innings[i] = player.initials;
+              }
+            }
+          }
+        }
+      });
+
+      return newRows;
     });
   }, [roster]);
 
@@ -131,6 +221,8 @@ export function RosterProvider({ children }: { children: ReactNode }) {
     battingOrder,
     generateBattingOrder,
     updateBattingOrder: setBattingOrder,
+    defensiveRows,
+    updateDefensiveRows: setDefensiveRows,
   };
 
   return (

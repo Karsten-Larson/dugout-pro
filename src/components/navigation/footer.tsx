@@ -2,13 +2,17 @@
 
 import { navItems, type NavItem } from "@/data/lineup";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-export function FooterNavButton({ label, icon, active, href }: NavItem) {
+export function FooterNavButton({ label, icon, href }: NavItem) {
+  const pathname = usePathname();
+  const isActive = pathname === href;
+
   return (
     <Link
       href={href}
       className={`flex h-full w-full flex-col items-center justify-center gap-1 border-t-4 px-2 transition-colors ${
-        active
+        isActive
           ? "border-action-red bg-primary-container text-on-primary"
           : "border-transparent bg-home-navy text-on-primary/75 hover:bg-primary-container"
       }`}
