@@ -33,4 +33,4 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
+next-env.d.ts\n# VS Code Chromium Debug Profile\n.vscode/chromium-debug

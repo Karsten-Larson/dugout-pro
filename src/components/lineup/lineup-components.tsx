@@ -21,7 +21,7 @@ export function RatingStars({ value }: { value: number }) {
         return (
           <span
             key={index}
-            className="text-[18px] leading-none material-symbols-outlined"
+            className="text-md leading-none material-symbols-outlined"
             style={{ fontVariationSettings: filled ? '"FILL" 1' : '"FILL" 0' }}
             aria-hidden="true"
           >
@@ -105,7 +105,7 @@ export function SkillRow({
 }) {
   return (
     <div className="flex justify-between items-center gap-4 py-3 border-border-subtle border-b last:border-b-0">
-      <span className="text-[16px] text-text-main">{label}</span>
+      <span className="text-md text-text-main">{label}</span>
       <RatingStars value={value} />
     </div>
   );

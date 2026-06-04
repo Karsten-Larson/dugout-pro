@@ -1,4 +1,5 @@
 import { navItems } from "@/data/lineup";
+import Link from "next/link";
 
 export function Header() {
   return (
@@ -7,7 +8,7 @@ export function Header() {
         className="flex justify-between items-center gap-4 px-4 md:px-8 py-4 font-bold text-on-primary"
         style={{ fontFamily: "var(--font-archivo-narrow)" }}
       >
-        <a className="flex items-center gap-3 w-full md:w-xs" href="/">
+        <Link className="flex items-center gap-3 w-full md:w-xs" href="/">
           <div className="flex justify-center items-center text-on-primary">
             <span
               className="text-[24px] material-symbols-outlined"
@@ -19,17 +20,17 @@ export function Header() {
           <div className="justify-center mx-auto md:mx-0">
             <h1 className="text-3xl md:text-4xl leading-none">Dugout Pro</h1>
           </div>
-        </a>
+        </Link>
 
         <div className="hidden md:flex items-center gap-16 px-8 w-full text-xl a:">
           {navItems.map((item) => (
-            <a key={item.label} href={item.href} aria-label={item.label}>
+            <Link key={item.label} href={item.href} aria-label={item.label}>
               {item.label}
-            </a>
+            </Link>
           ))}
         </div>
 
-        <a
+        <Link
           href="/settings"
           aria-label="Settings"
           className="flex justify-center items-center w-10 h-10"
@@ -40,7 +41,7 @@ export function Header() {
           >
             settings
           </span>
-        </a>
+        </Link>
       </div>
     </header>
   );

@@ -168,7 +168,7 @@ export const defensiveRows: DefensiveRow[] = [
 
 export const navItems: NavItem[] = [
   { label: "Roster", icon: "groups", active: true, href: "/roster" },
-  { label: "Setup", icon: "settings_suggest", active: false, href: "/setup" },
   { label: "Lineup", icon: "grid_view", active: false, href: "/lineup" },
+  { label: "Defense", icon: "shield", active: false, href: "/defense" },
   { label: "Export", icon: "ios_share", active: false, href: "/export" },
 ];

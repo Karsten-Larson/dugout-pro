@@ -21,6 +21,8 @@ export type RosterContextType = {
   togglePlayer: (playerId: string) => void;
   openSheetFor: (playerId: string) => void;
   battingOrder: BattingSlot[];
+  generateBattingOrder: () => void;
+  updateBattingOrder: (newOrder: BattingSlot[]) => void;
 };
 
 const rosterContext = {} as RosterContextType;
@@ -67,6 +69,30 @@ export function RosterProvider({ children }: { children: ReactNode }) {
     });
   }, [roster]);
 
+  const generateBattingOrder = () => {
+    let activePlayers = [...roster].filter((player) => player.active);
+
+    // Randomize order to add some variability, but keep the best hitters near the top on average
+    activePlayers = [...activePlayers].sort(() => Math.random() - 0.5);
+
+    // Sort descending by hitting ability, then speed
+    activePlayers.sort((a, b) => {
+      if (b.hitting !== a.hitting) {
+        return b.hitting - a.hitting;
+      }
+      return b.speed - a.speed;
+    });
+
+    // Randomly swap a few players to avoid the exact same order every time, but generally the same
+    activePlayers = [...activePlayers].sort(() => Math.random() - 0.2);
+
+    const newOrder: BattingSlot[] = activePlayers.map((player, index) => ({
+      playerId: player.id,
+      slot: index + 1,
+    }));
+    setBattingOrder(newOrder);
+  };
+
   const selectedPlayer = useMemo(
     () => roster.find((player) => player.id === selectedPlayerId) ?? roster[0],
     [roster, selectedPlayerId],
@@ -103,6 +129,8 @@ export function RosterProvider({ children }: { children: ReactNode }) {
     togglePlayer,
     openSheetFor,
     battingOrder,
+    generateBattingOrder,
+    updateBattingOrder: setBattingOrder,
   };
 
   return (

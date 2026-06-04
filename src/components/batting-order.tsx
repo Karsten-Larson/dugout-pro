@@ -2,7 +2,24 @@
 
 import { RosterContext } from "@/context/roster-context";
 import { BattingSlot, Player } from "@/data/lineup";
-import { useContext } from "react";
+import { useContext, useState, useRef, useEffect } from "react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 
 export function LineupRow({
   slot,
@@ -13,43 +30,120 @@ export function LineupRow({
   player: Player;
   onInspect: () => void;
 }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: slot.playerId });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
   return (
-    <button
-      type="button"
-      onClick={onInspect}
-      className="items-center gap-3 grid grid-cols-[auto_minmax(0,1fr)_auto] bg-surface-container-lowest hover:bg-surface-container-low p-3 border border-border-subtle rounded-[4px] w-full text-left transition-colors"
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`items-center gap-3 grid grid-cols-[auto_minmax(0,1fr)_auto] hover:bg-surface-container-low p-3 border rounded-[4px] w-full text-left transition-colors ${
+        isDragging
+          ? "opacity-90 bg-surface-container-lowest z-10 relative border-text-main shadow-lg"
+          : "bg-surface-container-lowest border-border-subtle"
+      }`}
     >
-      <span
-        className="text-outline text-[20px] material-symbols-outlined"
-        aria-hidden="true"
+      <div
+        className="cursor-grab active:cursor-grabbing text-outline hover:text-text-main p-1 -m-1 touch-none flex items-center justify-center"
+        {...attributes}
+        {...listeners}
       >
-        drag_indicator
-      </span>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="flex justify-center items-center bg-home-navy rounded-full w-8 h-8 font-mono font-semibold text-[12px] text-on-primary"
-            aria-hidden="true"
-          >
-            {slot.slot}
-          </span>
-          <span className="font-semibold text-[18px] text-text-main truncate leading-6">
-            {player.name}
-          </span>
-        </div>
+        <span
+          className="text-[20px] material-symbols-outlined block"
+          aria-hidden="true"
+        >
+          drag_indicator
+        </span>
       </div>
-      <div className="flex flex-col items-end gap-2 text-right">
+      <button
+        type="button"
+        className="min-w-0 text-left flex items-center gap-2"
+        onClick={onInspect}
+      >
+        <span
+          className="flex flex-shrink-0 justify-center items-center bg-home-navy rounded-full w-8 h-8 font-mono font-semibold text-[12px] text-on-primary"
+          aria-hidden="true"
+        >
+          {slot.slot}
+        </span>
+        <span className="font-semibold text-[18px] text-text-main truncate leading-6">
+          {player.name}
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={onInspect}
+        className="flex flex-col items-end gap-2 text-right"
+      >
         <span className="font-semibold text-[12px] text-on-surface-variant uppercase tracking-[0.16em]">
           Edit
         </span>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 }
 
 export function BattingOrder() {
-  const { roster, rosterById, openSheetFor, battingOrder } =
-    useContext(RosterContext);
+  const {
+    roster,
+    rosterById,
+    openSheetFor,
+    battingOrder,
+    generateBattingOrder,
+    updateBattingOrder,
+  } = useContext(RosterContext);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = battingOrder.findIndex((s) => s.playerId === active.id);
+      const newIndex = battingOrder.findIndex((s) => s.playerId === over.id);
+
+      const newOrder = arrayMove(battingOrder, oldIndex, newIndex).map(
+        (slot, index) => ({
+          ...slot,
+          slot: index + 1,
+        })
+      );
+
+      updateBattingOrder(newOrder);
+    }
+  }
 
   return (
     <section className="space-y-4 bg-surface-container-lowest p-5 border border-border-subtle rounded-sm">
@@ -62,26 +156,62 @@ export function BattingOrder() {
             Batting Order
           </h2>
           <p className="mt-1 text-[15px] text-on-surface-variant leading-6">
-            Drag handles are ready for future reordering, and each slot can open
+            Drag handles can now be used for reordering, and each slot can open
             the player editor.
           </p>
         </div>
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            className="flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-container-low transition-colors text-on-surface-variant"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label="Menu"
+            aria-expanded={isMenuOpen}
+            aria-haspopup="true"
+          >
+            <span className="material-symbols-outlined">more_vert</span>
+          </button>
+          {isMenuOpen && (
+            <div className="absolute right-0 top-full mt-1 w-48 bg-surface-container-lowest border border-border-subtle rounded-md shadow-lg z-10 py-1">
+              <button
+                type="button"
+                className="w-full text-left px-4 py-2 text-[15px] text-text-main hover:bg-surface-container-low transition-colors"
+                onClick={() => {
+                  generateBattingOrder();
+                  setIsMenuOpen(false);
+                }}
+              >
+                Generate new lineup
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className="space-y-3">
-        {battingOrder.map((slot) => {
-          const player = rosterById[slot.playerId] ?? roster[0];
-
-          return (
-            <LineupRow
-              key={slot.slot}
-              slot={slot}
-              player={player}
-              onInspect={() => openSheetFor(slot.playerId)}
-            />
-          );
-        })}
-      </div>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="space-y-3">
+          <SortableContext
+            items={battingOrder.map((s) => s.playerId)}
+            strategy={verticalListSortingStrategy}
+          >
+            {battingOrder.map((slot) => {
+              const player = rosterById[slot.playerId] ?? roster[0];
+              return (
+                <LineupRow
+                  key={slot.playerId}
+                  slot={slot}
+                  player={player}
+                  onInspect={() => openSheetFor(slot.playerId)}
+                />
+              );
+            })}
+          </SortableContext>
+        </div>
+      </DndContext>
     </section>
   );
 }

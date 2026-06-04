@@ -1,12 +1,12 @@
 "use client";
 
 import { navItems, type NavItem } from "@/data/lineup";
+import Link from "next/link";
 
 export function FooterNavButton({ label, icon, active, href }: NavItem) {
   return (
-    <button
-      onClick={() => (window.location.href = href)}
-      type="button"
+    <Link
+      href={href}
       className={`flex h-full w-full flex-col items-center justify-center gap-1 border-t-4 px-2 transition-colors ${
         active
           ? "border-action-red bg-primary-container text-on-primary"
@@ -22,7 +22,7 @@ export function FooterNavButton({ label, icon, active, href }: NavItem) {
       <span className="font-semibold text-[12px] uppercase tracking-[0.16em]">
         {label}
       </span>
-    </button>
+    </Link>
   );
 }
 

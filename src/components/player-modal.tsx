@@ -1,7 +1,7 @@
 "use client";
 
 import { RosterContext } from "@/context/roster-context";
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState } from "react";
 import { ToneChip, SkillRow } from "./lineup/lineup-components";
 import {
   PlayerForm,
@@ -16,18 +16,17 @@ export function PlayerModal() {
 
   const [isEditing, setIsEditing] = useState(false);
 
-  useEffect(() => {
-    if (!sheetOpen) {
-      setIsEditing(false);
-    }
-  }, [sheetOpen]);
+  const handleClose = () => {
+    setIsEditing(false);
+    setSheetOpen(false);
+  };
 
   const handleDelete = () => {
     if (
       window.confirm(`Are you sure you want to delete ${selectedPlayer.name}?`)
     ) {
       setRoster((current) => current.filter((p) => p.id !== selectedPlayer.id));
-      setSheetOpen(false);
+      handleClose();
     }
   };
 
@@ -61,7 +60,7 @@ export function PlayerModal() {
         type="button"
         className="absolute inset-0"
         aria-label="Close player details"
-        onClick={() => setSheetOpen(false)}
+        onClick={handleClose}
       />
       <section className="z-10 relative flex flex-col bg-surface shadow-[0_20px_60px_rgba(0,0,0,0.18)] border border-border-subtle rounded-md sm:rounded-lg w-full sm:max-w-3xl max-h-[90vh] overflow-hidden">
         <div className="flex flex-none justify-between items-center px-4 sm:px-6 py-4 border-border-subtle border-b">
@@ -79,7 +78,7 @@ export function PlayerModal() {
           <button
             type="button"
             className="flex justify-center items-center bg-surface-container-lowest hover:bg-surface-container-low border border-border-subtle rounded-full w-12 h-12 text-on-surface-variant transition-colors"
-            onClick={() => setSheetOpen(false)}
+            onClick={handleClose}
             aria-label="Close"
           >
             <span
