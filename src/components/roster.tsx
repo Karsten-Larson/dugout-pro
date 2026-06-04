@@ -55,7 +55,7 @@ function PlayerCard({
             onClick={onToggle}
             aria-pressed={player.active}
             aria-label={`${player.active ? "Deactivate" : "Activate"} ${player.name}`}
-            className={`relative inline-flex h-8 w-14 flex-none items-center rounded-full border-2 transition-colors ${
+            className={` relative inline-flex h-8 w-14 flex-none items-center rounded-full border-2 transition-colors ${
               player.active
                 ? "border-turf-green bg-turf-green"
                 : "border-outline-variant bg-surface-container-highest"
@@ -79,7 +79,7 @@ export function Roster() {
 
   return (
     <section className="space-y-4">
-      <div className="flex justify-between items-center gap-4">
+      <div className="flex md:flex-row flex-col justify-between items-center gap-4">
         <div>
           <h2
             className="font-bold text-[24px] text-text-main leading-tight"
@@ -94,7 +94,7 @@ export function Roster() {
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex items-center gap-2 bg-home-navy hover:bg-primary-container px-4 rounded-sm h-12 font-semibold text-on-primary transition-colors"
+          className="inline-flex justify-center items-center gap-2 bg-home-navy hover:bg-primary-container px-4 rounded-sm w-full md:w-auto h-12 font-semibold text-on-primary transition-colors"
         >
           <span
             className="text-[20px] material-symbols-outlined"

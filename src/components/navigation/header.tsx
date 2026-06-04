@@ -21,7 +21,7 @@ export function Header() {
           </div>
         </a>
 
-        <div className="hidden md:flex items-center gap-16 px-8 w-full text-xl a:cursor-pointer">
+        <div className="hidden md:flex items-center gap-16 px-8 w-full text-xl a:">
           {navItems.map((item) => (
             <a key={item.label} href={item.href} aria-label={item.label}>
               {item.label}
@@ -32,7 +32,7 @@ export function Header() {
         <a
           href="/settings"
           aria-label="Settings"
-          className="flex justify-center items-center w-10 h-10 cursor-pointer"
+          className="flex justify-center items-center w-10 h-10"
         >
           <span
             className="text-[24px] text-on-primary material-symbols-outlined"
