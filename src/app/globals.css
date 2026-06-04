@@ -1,0 +1,144 @@
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
+@import "tailwindcss";
+
+:root {
+  --background: #f8f9fa;
+  --foreground: #191c1d;
+  --surface: #f8f9fa;
+  --surface-dim: #d9dadb;
+  --surface-bright: #f8f9fa;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f3f4f5;
+  --surface-container: #edeeef;
+  --surface-container-high: #e7e8e9;
+  --surface-container-highest: #e1e3e4;
+  --on-surface: #191c1d;
+  --on-surface-variant: #44474d;
+  --inverse-surface: #2e3132;
+  --inverse-on-surface: #f0f1f2;
+  --outline: #75777e;
+  --outline-variant: #c5c6ce;
+  --surface-tint: #4e5f7c;
+  --primary: #04162f;
+  --on-primary: #ffffff;
+  --primary-container: #1a2b45;
+  --on-primary-container: #8293b2;
+  --inverse-primary: #b6c7e8;
+  --secondary: #b6171e;
+  --on-secondary: #ffffff;
+  --secondary-container: #da3433;
+  --on-secondary-container: #fffbff;
+  --tertiary: #001c03;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #003308;
+  --on-tertiary-container: #4ea44f;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  --primary-fixed: #d6e3ff;
+  --primary-fixed-dim: #b6c7e8;
+  --on-primary-fixed: #091c35;
+  --on-primary-fixed-variant: #374763;
+  --secondary-fixed: #ffdad6;
+  --secondary-fixed-dim: #ffb3ac;
+  --on-secondary-fixed: #410003;
+  --on-secondary-fixed-variant: #930010;
+  --tertiary-fixed: #9df898;
+  --tertiary-fixed-dim: #82db7e;
+  --on-tertiary-fixed: #002204;
+  --on-tertiary-fixed-variant: #005312;
+  --surface-variant: #e1e3e4;
+  --turf-green: #388e3c;
+  --action-red: #d32f2f;
+  --home-navy: #1a2b45;
+  --clay-orange: #e67e22;
+  --border-subtle: #e0e0e0;
+  --text-main: #0f172a;
+  --font-headline: var(--font-archivo-narrow);
+  --font-body: var(--font-inter);
+  --font-data: var(--font-jetbrains-mono);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-surface-tint: var(--surface-tint);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-inverse-primary: var(--inverse-primary);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-primary-fixed: var(--primary-fixed);
+  --color-primary-fixed-dim: var(--primary-fixed-dim);
+  --color-on-primary-fixed: var(--on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--on-primary-fixed-variant);
+  --color-secondary-fixed: var(--secondary-fixed);
+  --color-secondary-fixed-dim: var(--secondary-fixed-dim);
+  --color-on-secondary-fixed: var(--on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--on-secondary-fixed-variant);
+  --color-tertiary-fixed: var(--tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--tertiary-fixed-dim);
+  --color-on-tertiary-fixed: var(--on-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--on-tertiary-fixed-variant);
+  --color-surface-variant: var(--surface-variant);
+  --color-turf-green: var(--turf-green);
+  --color-action-red: var(--action-red);
+  --color-home-navy: var(--home-navy);
+  --color-clay-orange: var(--clay-orange);
+  --color-border-subtle: var(--border-subtle);
+  --color-text-main: var(--text-main);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-data);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  height: 100%;
+}
+
+::selection {
+  background: rgba(26, 43, 69, 0.2);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

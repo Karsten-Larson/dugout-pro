@@ -1,0 +1,10 @@
+{
+  "name": "Dugout Pro",
+  "short_name": "Dugout Pro",
+  "description": "Little league baseball lineup builder.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#04162f"
+}

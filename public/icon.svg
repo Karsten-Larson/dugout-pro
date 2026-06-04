@@ -1,0 +1,10 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="512" height="512" rx="112" fill="#04162F" />
+    <path d="M128 302.5L256 160L384 302.5L256 384L128 302.5Z" fill="#F8F9FA" fill-opacity="0.96" />
+    <path d="M160 292L256 186L352 292" stroke="#D32F2F" stroke-width="18" stroke-linecap="round"
+        stroke-linejoin="round" />
+    <path d="M160 292L256 346L352 292" stroke="#388E3C" stroke-width="18" stroke-linecap="round"
+        stroke-linejoin="round" />
+    <text x="256" y="428" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+        font-size="58" font-weight="700" fill="#F8F9FA">DP</text>
+</svg>
