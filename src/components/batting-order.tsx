@@ -146,7 +146,7 @@ export function BattingOrder() {
   }
 
   return (
-    <section className="space-y-4 bg-surface-container-lowest p-5 border border-border-subtle rounded-sm">
+    <section className="space-y-4 bg-surface-container-lowest p-5 border border-border-subtle rounded-lg">
       <div className="flex justify-between items-start gap-4">
         <div>
           <h2

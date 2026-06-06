@@ -4,7 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/navigation/header";
 import { Footer } from "@/components/navigation/footer";
 import { RosterProvider } from "@/context/roster-context";
-import { PlayerModal } from "@/components/player-modal";
+import { PlayerModal } from "@/components/player/player-modal";
 
 const archivoNarrow = Archivo_Narrow({
   variable: "--font-archivo-narrow",

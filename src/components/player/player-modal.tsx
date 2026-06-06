@@ -2,7 +2,7 @@
 
 import { RosterContext } from "@/context/roster-context";
 import { useContext, useState } from "react";
-import { ToneChip, SkillRow } from "./lineup/lineup-components";
+import { ToneChip, SkillRow } from "../lineup/lineup-components";
 import {
   PlayerForm,
   buildInitials,
@@ -11,8 +11,10 @@ import {
 } from "./add-player-modal";
 
 export function PlayerModal() {
-  const { selectedPlayer, sheetOpen, setSheetOpen, setRoster } =
+  const { roster, selectedPlayer, sheetOpen, setSheetOpen, setRoster } =
     useContext(RosterContext);
+
+  if (roster.length === 0 || !selectedPlayer) return null;
 
   const [isEditing, setIsEditing] = useState(false);
 

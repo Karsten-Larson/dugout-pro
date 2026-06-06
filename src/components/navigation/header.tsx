@@ -1,7 +1,12 @@
+"use client";
+
 import { navItems } from "@/data/lineup";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function Header() {
+  const pathname = usePathname();
+
   return (
     <header className="top-0 z-30 sticky bg-primary/90 backdrop-blur-md border-border-subtle border-b">
       <div
@@ -24,7 +29,18 @@ export function Header() {
 
         <div className="hidden md:flex items-center gap-16 px-8 w-full text-xl a:">
           {navItems.map((item) => (
-            <Link key={item.label} href={item.href} aria-label={item.label}>
+            <Link
+              key={item.label}
+              href={item.href}
+              aria-label={item.label}
+              className={`flex items-center gap-2 hover:text-on-primary transition-colors ${item.href === pathname ? "text-on-primary" : "text-on-primary/75"}`}
+            >
+              <span
+                className="text-lg material-symbols-outlined"
+                aria-hidden="true"
+              >
+                {item.icon}
+              </span>
               {item.label}
             </Link>
           ))}

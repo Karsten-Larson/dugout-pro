@@ -56,7 +56,7 @@ export function LineupDashboard() {
               </div>
             </div>
 
-            <Roster />
+            <Roster preview={true} />
 
             <BattingOrder />
           </section>
