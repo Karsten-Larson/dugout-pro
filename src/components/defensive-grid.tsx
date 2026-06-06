@@ -47,12 +47,88 @@ const getPlayerDisplayName = (players: Player[], value: string) => {
   return value;
 };
 
+const getPlayerId = (players: Player[], value: string) => {
+  if (value === "Open") return null;
+  const player = players.find((p) => p.initials === value || p.id === value);
+  return player ? player.id : null;
+};
+
 export function DefensiveGrid() {
   const [inningsCount, setInningsCount] = useState(6);
-  const { defensiveRows, roster } = useContext(RosterContext);
+  const { defensiveRows, roster, openSheetFor, updateDefensiveRows } =
+    useContext(RosterContext);
+  const activePlayersCount = roster.filter((p) => p.active).length;
+
+  const handleDragStart = (
+    e: React.DragEvent,
+    position: string,
+    inningIndex: number,
+  ) => {
+    e.dataTransfer.setData("position", position);
+    e.dataTransfer.setData("inningIndex", inningIndex.toString());
+  };
+
+  const handleDrop = (
+    e: React.DragEvent,
+    targetPosition: string,
+    targetInningIndex: number,
+  ) => {
+    e.preventDefault();
+    const sourcePosition = e.dataTransfer.getData("position");
+    const sourceInningIndex = parseInt(
+      e.dataTransfer.getData("inningIndex"),
+      10,
+    );
+
+    if (
+      sourcePosition === targetPosition &&
+      sourceInningIndex === targetInningIndex
+    ) {
+      return;
+    }
+
+    const newRows = [...defensiveRows];
+    const sourceRowIndex = newRows.findIndex(
+      (r) => r.position === sourcePosition,
+    );
+    const targetRowIndex = newRows.findIndex(
+      (r) => r.position === targetPosition,
+    );
+
+    if (sourceRowIndex === -1 || targetRowIndex === -1) return;
+
+    const sourceRow = {
+      ...newRows[sourceRowIndex],
+      innings: [...newRows[sourceRowIndex].innings],
+    };
+    const targetRow = {
+      ...newRows[targetRowIndex],
+      innings: [...newRows[targetRowIndex].innings],
+    };
+
+    const sourceValue = sourceRow.innings[sourceInningIndex];
+    const targetValue = targetRow.innings[targetInningIndex];
+
+    sourceRow.innings[sourceInningIndex] = targetValue;
+    targetRow.innings[targetInningIndex] = sourceValue;
+
+    newRows[sourceRowIndex] = sourceRow;
+    newRows[targetRowIndex] = targetRow;
+
+    updateDefensiveRows(newRows);
+  };
 
   return (
     <section className="space-y-4 bg-surface-container-lowest shadow-[0_16px_32px_rgba(4,22,47,0.06)] p-5 border border-border-subtle rounded-[4px]">
+      {activePlayersCount < 9 && (
+        <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-[4px]">
+          <div className="flex items-center">
+            <p className="text-sm text-amber-800">
+              <strong className="font-bold">Warning:</strong> You only have {activePlayersCount} active players. A full defense requires 9 players. Positions will be left empty starting with Right Field, Left Field, then Center Field.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="flex justify-between items-center">
         <h2
           className="font-bold text-[24px] text-text-main leading-tight"
@@ -111,15 +187,32 @@ export function DefensiveGrid() {
                   </th>
                   {Array.from({ length: inningsCount }).map((_, index) => {
                     const value = row.innings[index] || "Open";
+                    const playerId = getPlayerId(roster, value);
                     return (
                       <td
                         key={`${row.position}-${index}`}
                         className="px-4 py-3 border-border-subtle border-b text-center"
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          e.dataTransfer.dropEffect = "move";
+                        }}
+                        onDrop={(e) => handleDrop(e, row.position, index)}
                       >
-                        <AssignmentCell
-                          value={getPlayerDisplayName(roster, value)}
-                          bench={row.bench}
-                        />
+                        <div
+                          draggable={value !== "Open"}
+                          onDragStart={(e) =>
+                            handleDragStart(e, row.position, index)
+                          }
+                          onClick={() => {
+                            if (playerId) openSheetFor(playerId);
+                          }}
+                          className={playerId ? "cursor-pointer" : ""}
+                        >
+                          <AssignmentCell
+                            value={getPlayerDisplayName(roster, value)}
+                            bench={row.bench}
+                          />
+                        </div>
                       </td>
                     );
                   })}

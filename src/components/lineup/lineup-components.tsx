@@ -81,15 +81,14 @@ export function AssignmentCell({
 }) {
   return (
     <div
-      className={`inline-flex h-10 min-w-20 items-center justify-center rounded-sm border px-3 font-mono text-sm font-semibold uppercase tracking-[0.14em] ${
-        bench
-          ? "border-border-subtle bg-surface-container-low text-on-surface-variant"
-          : value === "Open"
-            ? "border-dashed border-outline-variant bg-surface-container-low text-outline"
-            : "border-transparent bg-home-navy text-on-primary"
+      className={`inline-flex h-10 w-full min-w-[5rem] items-center justify-center rounded-[4px] px-3 text-[14px] font-semibold transition-colors ${
+        value === "Open"
+          ? "border border-dashed border-outline-variant bg-surface-container-low text-outline"
+          : "border border-transparent bg-home-navy text-on-primary shadow-[0_1px_2px_rgba(0,0,0,0.1)] hover:bg-[#0a2342]/90"
       }`}
+      title={value !== "Open" ? value : undefined}
     >
-      {value}
+      <span className="truncate">{value}</span>
     </div>
   );
 }

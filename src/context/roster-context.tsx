@@ -86,76 +86,106 @@ export function RosterProvider({ children }: { children: ReactNode }) {
     });
 
     // 2. Sync defensive rows
-    setDefensiveRows((currentRows) => {
-      // Create a deep copy to mutate safely
-      const newRows: DefensiveRow[] = currentRows.map((row) => ({
-        ...row,
-        innings: [...row.innings],
-      }));
+    setDefensiveRows(() => {
+      const activePlayers = roster.filter((player) => player.active);
+      const inningsCount = 9; // Generate up to 9 innings
 
-      // Remove inactive players from defensive rows (replace with "Open")
-      newRows.forEach((row) => {
-        row.innings = row.innings.map((playerIdOrInitials) => {
-          if (playerIdOrInitials === "Open") return "Open";
-          const player = roster.find(
-            (p) =>
-              p.id === playerIdOrInitials || p.initials === playerIdOrInitials,
-          );
-          if (player && activePlayerIds.has(player.id)) {
-            return playerIdOrInitials;
+      const ALL_POSITIONS = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+      const DROP_ORDER = ["RF", "LF", "CF", "3B", "2B", "1B", "SS", "C", "P"];
+
+      const fieldersCount = Math.min(activePlayers.length, 9);
+      const openPositionsCount = 9 - fieldersCount;
+      const positionsToDrop = DROP_ORDER.slice(0, openPositionsCount);
+      const availablePositions = ALL_POSITIONS.filter(
+        (pos) => !positionsToDrop.includes(pos),
+      );
+
+      const benchCount = Math.max(0, activePlayers.length - 9);
+
+      const playerBenchCount: Record<string, number> = {};
+      activePlayers.forEach((p) => (playerBenchCount[p.id] = 0));
+
+      const newRowsMap: Record<string, string[]> = {};
+      ALL_POSITIONS.forEach(
+        (pos) => (newRowsMap[pos] = Array(inningsCount).fill("Open")),
+      );
+
+      const benchRowsMap: Record<string, string[]> = {};
+      for (let b = 0; b < benchCount; b++) {
+        benchRowsMap[`Bench ${b + 1}`] = Array(inningsCount).fill("Open");
+      }
+
+      for (let i = 0; i < inningsCount; i++) {
+        const sortedForBench = [...activePlayers].sort((a, b) => {
+          if (playerBenchCount[a.id] !== playerBenchCount[b.id]) {
+            return playerBenchCount[a.id] - playerBenchCount[b.id];
           }
-          return "Open";
+          return a.fielding - b.fielding;
         });
-      });
 
-      // Add newly active players to the grid based on preferences and playtime rules
-      // (Future extension: apply more complex league rules for play time here)
-      const inningsCount = newRows[0]?.innings.length || 6;
+        const benchedPlayers = sortedForBench.slice(0, benchCount);
+        const playingPlayers = sortedForBench.slice(benchCount);
 
-      activePlayers.forEach((player) => {
-        for (let i = 0; i < inningsCount; i++) {
-          const isPlayingThisInning = newRows.some(
-            (row) =>
-              row.innings[i] === player.id ||
-              row.innings[i] === player.initials,
-          );
+        benchedPlayers.forEach((p, index) => {
+          playerBenchCount[p.id]++;
+          benchRowsMap[`Bench ${index + 1}`][i] = p.initials;
+        });
 
-          if (!isPlayingThisInning) {
-            let assigned = false;
+        const sortedForFielding = [...playingPlayers].sort(
+          (a, b) => b.fielding - a.fielding,
+        );
 
-            // Try preferred positions first
-            for (const pos of player.positions) {
-              const row = newRows.find((r) => r.position === pos);
-              if (row && row.innings[i] === "Open") {
-                row.innings[i] = player.initials;
-                assigned = true;
-                break;
-              }
-            }
+        const unassignedPositions = new Set(availablePositions);
+        const assignedPlayers = new Set<string>();
 
-            // Fallback 1: Any non-bench "Open" spot
-            if (!assigned) {
-              const openRow = newRows.find(
-                (r) => r.innings[i] === "Open" && !r.bench,
-              );
-              if (openRow) {
-                openRow.innings[i] = player.initials;
-                assigned = true;
-              }
-            }
-
-            // Fallback 2: Bench
-            if (!assigned) {
-              const benchRow = newRows.find((r) => r.bench);
-              if (benchRow && benchRow.innings[i] === "Open") {
-                benchRow.innings[i] = player.initials;
-              }
+        // Pass 1: Try to assign to preferred positions
+        sortedForFielding.forEach((player) => {
+          for (const prefPos of player.positions) {
+            if (unassignedPositions.has(prefPos)) {
+              newRowsMap[prefPos][i] = player.initials;
+              unassignedPositions.delete(prefPos);
+              assignedPlayers.add(player.id);
+              break;
             }
           }
-        }
+        });
+
+        // Pass 2: Assign remaining players to remaining positions
+        const remainingPlayers = sortedForFielding.filter(
+          (p) => !assignedPlayers.has(p.id),
+        );
+        const remainingPositions = Array.from(unassignedPositions);
+
+        remainingPlayers.forEach((player, index) => {
+          if (index < remainingPositions.length) {
+            const pos = remainingPositions[index];
+            newRowsMap[pos][i] = player.initials;
+          }
+        });
+      }
+
+      const finalRows: DefensiveRow[] = [];
+      ALL_POSITIONS.forEach((pos) => {
+        finalRows.push({ position: pos, innings: newRowsMap[pos] });
       });
 
-      return newRows;
+      if (benchCount > 0) {
+        Object.keys(benchRowsMap).forEach((benchName) => {
+          finalRows.push({
+            position: benchName,
+            innings: benchRowsMap[benchName],
+            bench: true,
+          });
+        });
+      } else {
+        finalRows.push({
+          position: "Bench",
+          innings: Array(inningsCount).fill("Open"),
+          bench: true,
+        });
+      }
+
+      return finalRows;
     });
   }, [roster]);
 

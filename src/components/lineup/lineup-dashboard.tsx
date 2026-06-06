@@ -8,6 +8,7 @@ import { Roster } from "../roster";
 import { BattingOrder } from "../batting-order";
 import { RosterContext } from "@/context/roster-context";
 import { DefensiveGrid } from "../defensive-grid";
+import { FieldView } from "../field-view";
 
 export function LineupDashboard() {
   const { roster, battingOrder } = useContext(RosterContext);
@@ -62,7 +63,7 @@ export function LineupDashboard() {
           </section>
 
           <aside className="xl:top-24 xl:sticky xl:self-start space-y-6">
-            <DefensiveGrid />
+            <FieldView />
 
             <section className="space-y-4 bg-surface-container-lowest p-5 border border-border-subtle rounded-[4px]">
               <div>
