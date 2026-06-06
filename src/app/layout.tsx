@@ -5,6 +5,7 @@ import { Header } from "@/components/navigation/header";
 import { Footer } from "@/components/navigation/footer";
 import { RosterProvider } from "@/context/roster-context";
 import { PlayerModal } from "@/components/player/player-modal";
+import { ScrollToTop } from "@/components/navigation/scroll-to-top";
 
 const archivoNarrow = Archivo_Narrow({
   variable: "--font-archivo-narrow",
@@ -52,7 +53,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivoNarrow.variable} ${inter.variable} ${jetBrainsMono.variable} h-full antialiased`}
+      className={`${archivoNarrow.variable} ${inter.variable} ${jetBrainsMono.variable} antialiased`}
     >
       <head>
         <meta charSet="utf-8" />
@@ -74,15 +75,12 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
           rel="stylesheet"
         />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-          rel="stylesheet"
-        />
       </head>
 
-      <body className="flex flex-col bg-background min-h-full text-text-main">
+      <body className="flex flex-col bg-background text-text-main">
         <RosterProvider>
           <div className="bg-[radial-gradient(circle_at_top_left,rgba(26,43,69,0.12),transparent_34%),radial-gradient(circle_at_top_right,rgba(214,64,53,0.12),transparent_30%),linear-gradient(180deg,#f8f9fa_0%,#f3f4f5_100%)] pb-28 md:pb-10 min-h-screen text-text-main">
+            <ScrollToTop />
             <Header />
 
             {children}

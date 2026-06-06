@@ -181,7 +181,7 @@ export function BattingOrder() {
                   setIsMenuOpen(false);
                 }}
               >
-                Generate new lineup
+                Generate New Lineup
               </button>
             </div>
           )}
